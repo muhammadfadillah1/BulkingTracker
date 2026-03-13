@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack Pro - Complete Version</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 15px;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        
+        header { 
+            text-align: center; 
+            color: white; 
+            margin-bottom: 25px;
+            padding: 15px;
+        }
+        header h1 { font-size: 2rem; margin-bottom: 5px; }
+        header p { opacity: 0.9; font-size: 1.1rem; }
+        
+        .tabs { 
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px; 
+            margin-bottom: 20px; 
+            background: white; 
+            padding: 12px; 
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .tab {
+            padding: 15px 10px; 
+            border: 2px solid transparent;
+            background: #f1f5f9;
+            border-radius: 10px; 
+            cursor: pointer; 
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+        }
+        .tab i { font-size: 1.4rem; }
+        .tab.active { 
+            background: #6366f1; 
+            color: white;
+            border-color: #4f46e5;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(99,102,241,0.3);
+        }
+        .tab:hover:not(.active) { 
+            background: #e0e7ff; 
+            transform: translateY(-2px);
+        }
+        
+        .tab-content { 
+            display: none; 
+            animation: fadeIn 0.4s; 
+        }
+        .tab-content.active { display: block; }
+        
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(20px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        .card {
+            background: white; 
+            border-radius: 15px; 
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .card h2 { 
+            font-size: 1.3rem; 
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #1e293b;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+        .card h2 i { color: #6366f1; }
+
+        .form-group { margin-bottom: 18px; }
+        label { 
+            display: block; 
+            font-weight: 600; 
+            margin-bottom: 8px; 
+            color: #475569;
+            font-size: 0.95rem;
+        }
+        input, select {
+            width: 100%; 
+            padding: 12px 15px; 
+            border: 2px solid #e2e8f0;
+            border-radius: 10px; 
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        input:focus, select:focus {
+            outline: none; 
+            border-color: #6366f1;
+            box-shadow: 0 0 0 4px rgba(99,102,241,0.1);
+        }
+        
+        .form-row { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 15px; 
+        }
+
+        .btn {
+            padding: 14px 20px; 
+            border: none; 
+            border-radius: 10px;
+            font-size: 1rem; 
+            font-weight: 600; 
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-primary { 
+            background: linear-gradient(135deg, #667eea, #764ba2); 
+            color: white; 
+        }
+        .btn-primary:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 8px 20px rgba(102,126,234,0.4);
+        }
+        .btn-success { 
+            background: linear-gradient(135deg, #10b981, #059669); 
+            color: white; 
+        }
+        .btn-success:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16,185,129,0.4);
+        }
+        .btn-danger { 
+            background: linear-gradient(135deg, #ef4444, #dc2626); 
+            color: white; 
+        }
+        .btn-sm { 
+            padding: 8px 15px; 
+            width: auto; 
+            font-size: 0.85rem;
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white; 
+            padding: 25px; 
+            border-radius: 12px; 
+            margin-top: 20px;
+        }
+        .result-grid { 
+            display: grid; 
+            grid-template-columns: repeat(2, 1fr); 
+            gap: 12px; 
+        }
+        .result-item { 
+            text-align: center; 
+            padding: 15px; 
+            background: rgba(255,255,255,0.15); 
+            border-radius: 10px; 
+        }
+        .result-value { font-size: 1.7rem; font-weight: 700; margin-bottom: 5px; }
+        .result-label { font-size: 0.9rem; opacity: 0.95; }
+
+        .alert {
+            padding: 15px 18px; 
+            border-radius: 10px; 
+            margin: 15px 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            font-weight: 500;
+        }
+        .alert-success { background: #d1fae5; color: #065f46; border-left: 4px solid #10b981; }
+        .alert-warning { background: #fef3c7; color: #92400e; border-left: 4px solid #f59e0b; }
+        .alert-danger { background: #fee2e2; color: #991b1b; border-left: 4px solid #ef4444; }
+        .alert-info { background: #dbeafe; color: #1e40af; border-left: 4px solid #3b82f6; }
+
+        .chart-container { 
+            height: 300px; 
+            margin-top: 20px; 
+            position: relative;
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .weight-item {
+            padding: 15px; 
+            background: #f8fafc; 
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #6366f1;
+            transition: all 0.3s;
+        }
+        .weight-item:hover {
+            background: #f1f5f9;
+            transform: translateX(5px);
+        }
+        .weight-info h4 { font-size: 1.15rem; color: #1e293b; margin-bottom: 3px; }
+        .weight-info p { color: #64748b; font-size: 0.9rem; }
+        .weight-change {
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            margin-right: 10px;
+        }
+        .weight-up { color: #065f46; background: #a7f3d0; }
+        .weight-down { color: #991b1b; background: #fecaca; }
+
+        .stats-grid { 
+            display: grid; 
+            grid-template-columns: repeat(2, 1fr); 
+            gap: 12px; 
+            margin: 20px 0; 
+        }
+        .stat-card {
+            padding: 18px;
+            border-radius: 12px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .stat-card .stat-title { 
+            font-size: 0.9rem; 
+            opacity: 0.95; 
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .stat-card .stat-value { 
+            font-size: 1.6rem; 
+            font-weight: 700; 
+            color: white; 
+        }
+
+        .progress-container { margin: 18px 0; }
+        .progress-header { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-bottom: 10px; 
+            font-weight: 600;
+            color: #475569;
+        }
+        .progress-bar { 
+            height: 14px; 
+            background: #e2e8f0; 
+            border-radius: 8px; 
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .progress-fill { 
+            height: 100%; 
+            background: linear-gradient(90deg, #10b981, #34d399); 
+            transition: width 0.6s ease;
+            border-radius: 8px;
+        }
+
+        .food-item {
+            padding: 14px; 
+            background: #f8fafc; 
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #10b981;
+            transition: all 0.3s;
+        }
+        .food-item:hover {
+            background: #f1f5f9;
+            transform: translateX(5px);
+        }
+        .food-info h4 { font-size: 1rem; color: #1e293b; margin-bottom: 4px; }
+        .food-info p { color: #64748b; font-size: 0.85rem; }
+
+        .empty-state { 
+            text-align: center; 
+            padding: 40px 20px; 
+            color: #94a3b8; 
+        }
+        .empty-state i { 
+            font-size: 3rem; 
+            margin-bottom: 15px; 
+            opacity: 0.5; 
+        }
+        .empty-state p { font-size: 1rem; }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+        }
+        @keyframes slideIn { 
+            from { transform: translateX(400px); opacity: 0; } 
+            to { transform: translateX(0); opacity: 1; } 
+        }
+
+        @media (max-width: 768px) {
+            .tabs { grid-template-columns: repeat(2, 1fr); }
+            .form-row { grid-template-columns: 1fr; }
+            .result-grid { grid-template-columns: 1fr 1fr; }
+            .stats-grid { grid-template-columns: 1fr; }
+            header h1 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-fire"></i> FitTrack Pro</h1>
+            <p>Track Your Fitness Journey</p>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('calculator')">
+                <i class="fas fa-calculator"></i>
+                <span>Kalkulator</span>
+            </button>
+            <button class="tab" onclick="switchTab('tracker')">
+                <i class="fas fa-utensils"></i>
+                <span>Tracker Makanan</span>
+            </button>
+            <button class="tab" onclick="switchTab('weight')">
+                <i class="fas fa-weight-scale"></i>
+                <span>Berat Badan</span>
+            </button>
+            <button class="tab" onclick="switchTab('dashboard')">
+                <i class="fas fa-chart-line"></i>
+                <span>Dashboard</span>
+            </button>
+        </div>
+
+        <!-- CALCULATOR TAB -->
+        <div id="calculator" class="tab-content active">
+            <div class="card">
+                <h2><i class="fas fa-user"></i> Profil & Target</h2>
+                <form id="profileForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Umur (tahun)</label>
+                            <input type="number" id="age" placeholder="22" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Jenis Kelamin</label>
+                            <select id="gender" required>
+                                <option value="male">Laki-laki</option>
+                                <option value="female">Perempuan</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Tinggi Badan (cm)</label>
+                            <input type="number" id="height" placeholder="169" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Berat Sekarang (kg)</label>
+                            <input type="number" id="currentWeight" placeholder="54" step="0.1" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>🎯 Target Berat (kg)</label>
+                            <input type="number" id="targetWeight" placeholder="60" step="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>⏱️ Target Waktu</label>
+                            <select id="targetPeriod" required>
+                                <option value="4">1 Bulan (4 minggu)</option>
+                                <option value="8">2 Bulan (8 minggu)</option>
+                                <option value="12" selected>3 Bulan (12 minggu)</option>
+                                <option value="16">4 Bulan (16 minggu)</option>
+                                <option value="24">6 Bulan (24 minggu)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Tingkat Aktivitas</label>
+                        <select id="activity" required>
+                            <option value="1.2">Sedentary (Jarang olahraga)</option>
+                            <option value="1.375">Light (Olahraga 1-3x/minggu)</option>
+                            <option value="1.55" selected>Moderate (Olahraga 3-5x/minggu)</option>
+                            <option value="1.725">Active (Olahraga 6-7x/minggu)</option>
+                            <option value="1.9">Very Active (Pekerja fisik berat)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-calculator"></i> Hitung Kebutuhan Kalori
+                    </button>
+                </form>
+
+                <div id="calculationResult" style="display: none;">
+                    <div class="result-box">
+                        <div class="result-grid">
+                            <div class="result-item">
+                                <div class="result-value" id="bmrResult">0</div>
+                                <div class="result-label">BMR (kkal/hari)</div>
+                            </div>
+                            <div class="result-item">
+                                <div class="result-value" id="tdeeResult">0</div>
+                                <div class="result-label">TDEE (kkal/hari)</div>
+                            </div>
+                            <div class="result-item">
+                                <div class="result-value" id="calorieTarget">0</div>
+                                <div class="result-label">Target Kalori</div>
+                            </div>
+                            <div class="result-item">
+                                <div class="result-value" id="proteinTarget">0</div>
+                                <div class="result-label">Protein (g/hari)</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="feasibilityAlert"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOD TRACKER TAB -->
+        <div id="tracker" class="tab-content">
+            <div class="card">
+                <h2><i class="fas fa-plus-circle"></i> Tambah Makanan</h2>
+                <form id="foodForm">
+                    <div class="form-group">
+                        <label>Nama Makanan</label>
+                        <input type="text" id="foodName" placeholder="Contoh: Nasi Goreng Ayam, Ayam Bakar, dll" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Kalori (kkal)</label>
+                            <input type="number" id="foodCalories" placeholder="300" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Protein (gram)</label>
+                            <input type="number" id="foodProtein" placeholder="20" step="0.1" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-plus"></i> Tambah ke Tracker
+                    </button>
+                </form>
+
+                <div class="progress-container">
+                    <div class="progress-header">
+                        <span><i class="fas fa-fire"></i> Kalori Hari Ini</span>
+                        <span id="calorieProgress">0 / 2700 kkal</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="calorieBar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="progress-container">
+                    <div class="progress-header">
+                        <span><i class="fas fa-drumstick-bite"></i> Protein Hari Ini</span>
+                        <span id="proteinProgress">0 / 110 g</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="proteinBar" style="width: 0%; background: linear-gradient(90deg, #6366f1, #8b5cf6);"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2><i class="fas fa-list-ul"></i> Riwayat Makan Hari Ini</h2>
+                <div id="foodList">
+                    <div class="empty-state">
+                        <i class="fas fa-utensils"></i>
+                        <p>Belum ada makanan yang dicatat hari ini</p>
+                    </div>
+                </div>
+                <button onclick="clearTodayFood()" class="btn btn-danger" style="margin-top: 15px;">
+                    <i class="fas fa-trash"></i> Reset Semua
+                </button>
+            </div>
+        </div>
+
+        <!-- WEIGHT TRACKER TAB - LENGKAP! -->
+        <div id="weight" class="tab-content">
+            <div class="card">
+                <h2><i class="fas fa-plus-circle"></i> Catat Berat Badan</h2>
+                <form id="weightForm">
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar-alt"></i> Tanggal</label>
+                        <input type="date" id="weightDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-weight"></i> Berat Badan (kg)</label>
+                        <input type="number" id="weightValue" placeholder="54.0" step="0.1" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Simpan Berat Badan
+                    </button>
+                </form>
+                <div class="alert alert-info" style="margin-top: 15px;">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Tips: Timbang berat badan di pagi hari setelah BAB untuk hasil yang paling akurat</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2><i class="fas fa-chart-line"></i> Grafik Perkembangan Berat Badan</h2>
+                <div class="chart-container">
+                    <canvas id="weightChart"></canvas>
+                </div>
+                <div id="weightStats"></div>
+            </div>
+
+            <div class="card">
+                <h2><i class="fas fa-history"></i> Riwayat Berat Badan</h2>
+                <div id="weightHistory">
+                    <div class="empty-state">
+                        <i class="fas fa-weight"></i>
+                        <p>Belum ada data berat badan</p>
+                        <p style="font-size: 0.9rem; margin-top: 5px;">Silakan input berat badan pertama Anda!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DASHBOARD TAB -->
+        <div id="dashboard" class="tab-content">
+            <div class="card">
+                <h2><i class="fas fa-tachometer-alt"></i> Dashboard Hari Ini</h2>
+                <div class="stats-grid">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                        <div class="stat-title">Kalori Masuk</div>
+                        <div class="stat-value" id="dashCalories">0</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #f093fb, #f5576c);">
+                        <div class="stat-title">Target Kalori</div>
+                        <div class="stat-value" id="dashTarget">2700</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">
+                        <div class="stat-title">Protein</div>
+                        <div class="stat-value" id="dashProtein">0g</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #43e97b, #38f9d7);">
+                        <div class="stat-title">Berat Terakhir</div>
+                        <div class="stat-value" id="dashWeight">-</div>
+                    </div>
+                </div>
+
+                <div class="progress-container">
+                    <div class="progress-header">
+                        <span>Progress Kalori Harian</span>
+                        <span id="dashCaloriePercent">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="dashCalorieBar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="progress-container">
+                    <div class="progress-header">
+                        <span>Progress Protein Harian</span>
+                        <span id="dashProteinPercent">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="dashProteinBar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div id="dashStatus" class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Mulai track makanan dan berat badan Anda untuk melihat progress!</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2><i class="fas fa-chart-bar"></i> Trend Kalori 7 Hari Terakhir</h2>
+                <div class="chart-container">
+                    <canvas id="weeklyChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage
+        let userData = {
+            profile: null,
+            calculations: null,
+            foods: {},
+            weights: []
+        };
+
+        // Load data from localStorage
+        function loadData() {
+            const saved = localStorage.getItem('fittrackData');
+            if (saved) {
+                userData = JSON.parse(saved);
+                if (userData.profile) {
+                    document.getElementById('age').value = userData.profile.age || '';
+                    document.getElementById('gender').value = userData.profile.gender || 'male';
+                    document.getElementById('height').value = userData.profile.height || '';
+                    document.getElementById('currentWeight').value = userData.profile.weight || '';
+                    document.getElementById('targetWeight').value = userData.profile.targetWeight || '';
+                }
+                if (userData.calculations) {
+                    showCalculationResults();
+                }
+                updateFoodList();
+                updateWeightDisplay();
+            }
+            // Set default date to today
+            document.getElementById('weightDate').valueAsDate = new Date();
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('fittrackData', JSON.stringify(userData));
+        }
+
+        // Tab Switching Function
+        function switchTab(tabName) {
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(function(tab) {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all content
+            document.querySelectorAll('.tab-content').forEach(function(content) {
+                content.classList.remove('active');
+            });
+
+            // Add active class to clicked tab button
+            var tabs = document.querySelectorAll('.tab');
+            for (var i = 0; i < tabs.length; i++) {
+                if (tabs[i].getAttribute('onclick').indexOf(tabName) > -1) {
+                    tabs[i].classList.add('active');
+                    break;
+                }
+            }
+
+            // Show selected content
+            document.getElementById(tabName).classList.add('active');
+
+            // Refresh charts if needed
+            if (tabName === 'weight') {
+                setTimeout(function() {
+                    updateWeightChart();
+                    updateWeightStats();
+                }, 100);
+            }
+            
+            if (tabName === 'dashboard') {
+                setTimeout(function() {
+                    updateDashboard();
+                }, 100);
+            }
+        }
+
+        // Calculator Form Submit
+        document.getElementById('profileForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const profile = {
+                age: parseInt(document.getElementById('age').value),
+                gender: document.getElementById('gender').value,
+                height: parseFloat(document.getElementById('height').value),
+                weight: parseFloat(document.getElementById('currentWeight').value),
+                targetWeight: parseFloat(document.getElementById('targetWeight').value),
+                targetWeeks: parseInt(document.getElementById('targetPeriod').value),
+                activity: parseFloat(document.getElementById('activity').value)
+            };
+            
+            userData.profile = profile;
+            
+            // Calculate BMR using Mifflin-St Jeor Equation
+            let bmr;
+            if (profile.gender === 'male') {
+                bmr = (10 * profile.weight) + (6.25 * profile.height) - (5 * profile.age) + 5;
+            } else {
+                bmr = (10 * profile.weight) + (6.25 * profile.height) - (5 * profile.age) - 161;
+            }
+            
+            const tdee = bmr * profile.activity;
+            const weightDiff = profile.targetWeight - profile.weight;
+            const weeklyTarget = weightDiff / profile.targetWeeks;
+            const dailyAdjustment = Math.round((Math.abs(weeklyTarget) * 3500) / 7);
+            
+            const calorieTarget = profile.targetWeight > profile.weight 
+                ? tdee + dailyAdjustment 
+                : tdee - dailyAdjustment;
+            
+            const proteinTarget = Math.round(profile.weight * 2);
+            
+            userData.calculations = {
+                bmr: Math.round(bmr),
+                tdee: Math.round(tdee),
+                calorieTarget: Math.round(calorieTarget),
+                proteinTarget: proteinTarget,
+                targetWeight: profile.targetWeight,
+                weeklyTarget: weeklyTarget
+            };
+            
+            saveData();
+            showCalculationResults();
+            showNotification('Perhitungan berhasil disimpan!', 'success');
+        });
+
+        // Show Calculation Results
+        function showCalculationResults() {
+            if (!userData.calculations) return;
+            
+            document.getElementById('calculationResult').style.display = 'block';
+            document.getElementById('bmrResult').textContent = userData.calculations.bmr;
+            document.getElementById('tdeeResult').textContent = userData.calculations.tdee;
+            document.getElementById('calorieTarget').textContent = userData.calculations.calorieTarget;
+            document.getElementById('proteinTarget').textContent = userData.calculations.proteinTarget;
+
+            const c = userData.calculations;
+            const weeklyGain = Math.abs(c.weeklyTarget);
+            let feasibilityHTML = '';
+            
+            if (weeklyGain <= 0.5) {
+                feasibilityHTML = '<div class="alert alert-success" style="margin-top:15px;"><i class="fas fa-check-circle"></i><span><strong>✅ Target Realistis & Sehat!</strong><br>Naik/turun ~' + weeklyGain.toFixed(2) + ' kg/minggu. Fokus ke pembentukan otot berkualitas.</span></div>';
+            } else if (weeklyGain <= 0.75) {
+                feasibilityHTML = '<div class="alert alert-warning" style="margin-top:15px;"><i class="fas fa-exclamation-triangle"></i><span><strong>⚠️ Agak Agresif</strong><br>Naik/turun ~' + weeklyGain.toFixed(2) + ' kg/minggu. Pastikan latihan beban konsisten dan nutrisi cukup.</span></div>';
+            } else {
+                feasibilityHTML = '<div class="alert alert-danger" style="margin-top:15px;"><i class="fas fa-times-circle"></i><span><strong>❌ Terlalu Cepat!</strong><br>Naik/turun ~' + weeklyGain.toFixed(2) + ' kg/minggu berisiko. Pertimbangkan untuk memperpanjang waktu target agar lebih sehat.</span></div>';
+            }
+            
+            document.getElementById('feasibilityAlert').innerHTML = feasibilityHTML;
+            
+            // Scroll to results
+            document.getElementById('calculationResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Food Form Submit
+        document.getElementById('foodForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const today = new Date().toDateString();
+            const food = {
+                name: document.getElementById('foodName').value,
+                calories: parseInt(document.getElementById('foodCalories').value),
+                protein: parseFloat(document.getElementById('foodProtein').value),
+                time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'})
+            };
+            
+            if (!userData.foods[today]) {
+                userData.foods[today] = [];
+            }
+            userData.foods[today].push(food);
+            
+            saveData();
+            updateFoodList();
+            
+            document.getElementById('foodName').value = '';
+            document.getElementById('foodCalories').value = '';
+            document.getElementById('foodProtein').value = '';
+            
+            showNotification('Makanan berhasil ditambahkan!', 'success');
+        });
+
+        // Update Food List
+        function updateFoodList() {
+            const today = new Date().toDateString();
+            const foods = userData.foods[today] || [];
+            const foodList = document.getElementById('foodList');
+            
+            if (foods.length === 0) {
+                foodList.innerHTML = '<div class="empty-state"><i class="fas fa-utensils"></i><p>Belum ada makanan yang dicatat hari ini</p></div>';
+            } else {
+                foodList.innerHTML = foods.map((f, i) => 
+                    '<div class="food-item">' +
+                    '<div class="food-info">' +
+                    '<h4>' + f.name + '</h4>' +
+                    '<p>' + f.time + ' • ' + f.calories + ' kkal • ' + f.protein + 'g protein</p>' +
+                    '</div>' +
+                    '<button onclick="deleteFood(' + i + ')" class="btn btn-danger btn-sm">' +
+                    '<i class="fas fa-trash"></i>' +
+                    '</button>' +
+                    '</div>'
+                ).join('');
+            }
+
+            const totalCal = foods.reduce((sum, f) => sum + f.calories, 0);
+            const totalPro = foods.reduce((sum, f) => sum + f.protein, 0);
+            const calTarget = userData.calculations ? userData.calculations.calorieTarget : 2700;
+            const proTarget = userData.calculations ? userData.calculations.proteinTarget : 110;
+
+            document.getElementById('calorieProgress').textContent = totalCal + ' / ' + calTarget + ' kkal';
+            document.getElementById('proteinProgress').textContent = totalPro.toFixed(1) + ' / ' + proTarget + ' g';
+            document.getElementById('calorieBar').style.width = Math.min((totalCal/calTarget)*100, 100) + '%';
+            document.getElementById('proteinBar').style.width = Math.min((totalPro/proTarget)*100, 100) + '%';
+        }
+
+        // Delete Food
+        function deleteFood(index) {
+            const today = new Date().toDateString();
+            userData.foods[today].splice(index, 1);
+            saveData();
+            updateFoodList();
+            updateDashboard();
+        }
+
+        // Clear Today's Food
+        function clearTodayFood() {
+            if (confirm('Yakin ingin menghapus semua makanan hari ini?')) {
+                userData.foods[new Date().toDateString()] = [];
+                saveData();
+                updateFoodList();
+                updateDashboard();
+                showNotification('Data makanan hari ini direset', 'warning');
+            }
+        }
+
+        // Weight Form Submit
+        document.getElementById('weightForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const weightData = {
+                date: document.getElementById('weightDate').value,
+                weight: parseFloat(document.getElementById('weightValue').value)
+            };
+            
+            // Check if date already exists
+            const existingIndex = userData.weights.findIndex(w => w.date === weightData.date);
+            if (existingIndex >= 0) {
+                userData.weights[existingIndex] = weightData;
+            } else {
+                userData.weights.push(weightData);
+            }
+            
+            // Sort by date
+            userData.weights.sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            saveData();
+            updateWeightDisplay();
+            updateDashboard();
+            
+            document.getElementById('weightValue').value = '';
+            showNotification('Berat badan berhasil disimpan!', 'success');
+        });
+
+        // Update Weight Display (History + Chart + Stats)
+        function updateWeightDisplay() {
+            const historyDiv = document.getElementById('weightHistory');
+            
+            if (userData.weights.length === 0) {
+                historyDiv.innerHTML = '<div class="empty-state"><i class="fas fa-weight"></i><p>Belum ada data berat badan</p><p style="font-size: 0.9rem; margin-top: 5px;">Silakan input berat badan pertama Anda!</p></div>';
+                updateWeightChart();
+                updateWeightStats();
+                return;
+            }
+            
+            historyDiv.innerHTML = userData.weights.slice().reverse().map((w, i) => {
+                const date = new Date(w.date);
+                const dateStr = date.toLocaleDateString('id-ID', { 
+                    weekday: 'long', 
+                    year: 'numeric',
+                    month: 'long', 
+                    day: 'numeric' 
+                });
+                
+                let changeHtml = '';
+                const actualIndex = userData.weights.length - 1 - i;
+                if (actualIndex < userData.weights.length - 1) {
+                    const prevWeight = userData.weights[actualIndex + 1].weight;
+                    const diff = w.weight - prevWeight;
+                    if (diff > 0) {
+                        changeHtml = '<span class="weight-change weight-up"><i class="fas fa-arrow-up"></i> +' + diff.toFixed(1) + ' kg</span>';
+                    } else if (diff < 0) {
+                        changeHtml = '<span class="weight-change weight-down"><i class="fas fa-arrow-down"></i> ' + diff.toFixed(1) + ' kg</span>';
+                    }
+                }
+                
+                return '<div class="weight-item">' +
+                    '<div class="weight-info">' +
+                    '<h4>' + w.weight.toFixed(1) + ' kg</h4>' +
+                    '<p>' + dateStr + '</p>' +
+                    '</div>' +
+                    '<div style="display: flex; align-items: center;">' +
+                    changeHtml +
+                    '<button onclick="deleteWeight(\'' + w.date + '\')" class="btn btn-danger btn-sm">' +
+                    '<i class="fas fa-trash"></i>' +
+                    '</button>' +
+                    '</div>' +
+                    '</div>';
+            }).join('');
+            
+            updateWeightChart();
+            updateWeightStats();
+        }
+
+        // Delete Weight Entry
+        function deleteWeight(date) {
+            if (confirm('Yakin ingin menghapus data berat badan ini?')) {
+                userData.weights = userData.weights.filter(w => w.date !== date);
+                saveData();
+                updateWeightDisplay();
+                updateDashboard();
+                showNotification('Data berat badan dihapus', 'warning');
+            }
+        }
+
+        // Update Weight Chart
+        function updateWeightChart() {
+            const ctx = document.getElementById('weightChart');
+            if (!ctx) return;
+            
+            if (userData.weights.length < 1) {
+                if (window.weightChartInstance) {
+                    window.weightChartInstance.destroy();
+                    window.weightChartInstance = null;
+                }
+                return;
+            }
+            
+            const labels = userData.weights.map(w => {
+                const d = new Date(w.date);
+                return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+            });
+            
+            const weightData = userData.weights.map(w => w.weight);
+            const targetWeight = userData.calculations ? userData.calculations.targetWeight : 0;
+            const targetLine = userData.weights.map(() => targetWeight);
+
+            if (window.weightChartInstance) {
+                window.weightChartInstance.destroy();
+            }
+
+            const datasets = [{
+                label: 'Berat Badan (kg)',
+                data: weightData,
+                borderColor: '#6366f1',
+                backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                fill: true,
+                tension: 0.4,
+                pointRadius: 6,
+                pointHoverRadius: 8,
+                pointBackgroundColor: '#6366f1',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2
+            }];
+            
+            if (targetWeight > 0) {
+                datasets.push({
+                    label: 'Target (' + targetWeight + ' kg)',
+                    data: targetLine,
+                    borderColor: '#10b981',
+                    backgroundColor: 'transparent',
+                    borderDash: [5, 5],
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    fill: false
+                });
+            }
+
+            window.weightChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { 
+                            display: true, 
+                            position: 'top',
+                            labels: { usePointStyle: true, padding: 15 }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: 'rgba(0,0,0,0.8)',
+                            padding: 12,
+                            cornerRadius: 8
+                        }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: 'Berat (kg)',
+                                font: { weight: 'bold' }
+                            },
+                            grid: { color: 'rgba(0,0,0,0.05)' }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Tanggal',
+                                font: { weight: 'bold' }
+                            },
+                            grid: { display: false }
+                        }
+                    },
+                    interaction: {
+                        mode: 'nearest',
+                        axis: 'x',
+                        intersect: false
+                    }
+                }
+            });
+        }
+
+        // Update Weight Statistics
+        function updateWeightStats() {
+            const statsDiv = document.getElementById('weightStats');
+            
+            if (userData.weights.length < 1) {
+                statsDiv.innerHTML = '<div class="empty-state" style="padding: 20px;"><i class="fas fa-chart-bar"></i><p>Input minimal 1 data berat untuk melihat statistik</p></div>';
+                return;
+            }
+            
+            const currentWeight = userData.weights[userData.weights.length - 1].weight;
+            const startWeight = userData.weights[0].weight;
+            const targetWeight = userData.calculations ? userData.calculations.targetWeight : 0;
+            const totalChange = currentWeight - startWeight;
+            const remaining = targetWeight ? (targetWeight - currentWeight) : 0;
+            
+            // Calculate progress percentage
+            let progressPercent = 0;
+            if (targetWeight && (targetWeight - startWeight) !== 0) {
+                progressPercent = ((currentWeight - startWeight) / (targetWeight - startWeight)) * 100;
+            }
+            
+            // Calculate average per week
+            const firstDate = new Date(userData.weights[0].date);
+            const lastDate = new Date(userData.weights[userData.weights.length - 1].date);
+            const weeksDiff = Math.ceil((lastDate - firstDate) / (1000 * 60 * 60 * 24 * 7)) || 1;
+            const avgPerWeek = totalChange / weeksDiff;
+
+            let html = '<div class="stats-grid" style="margin-top: 20px;">';
+            
+            // Total Perubahan
+            html += '<div class="stat-card" style="background: linear-gradient(135deg, #667eea, #764ba2);">';
+            html += '<div class="stat-title">Total Perubahan</div>';
+            html += '<div class="stat-value">' + (totalChange >= 0 ? '+' : '') + totalChange.toFixed(1) + ' kg</div>';
+            html += '</div>';
+            
+            // Rata-rata per Minggu
+            html += '<div class="stat-card" style="background: linear-gradient(135deg, #f093fb, #f5576c);">';
+            html += '<div class="stat-title">Rata-rata/Minggu</div>';
+            html += '<div class="stat-value">' + (avgPerWeek >= 0 ? '+' : '') + avgPerWeek.toFixed(2) + ' kg</div>';
+            html += '</div>';
+            
+            if (targetWeight > 0) {
+                // Progress ke Target
+                const progressClamped = Math.min(Math.max(progressPercent, 0), 100);
+                html += '<div class="stat-card" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">';
+                html += '<div class="stat-title">Progress Target</div>';
+                html += '<div class="stat-value">' + progressClamped.toFixed(1) + '%</div>';
+                html += '</div>';
+                
+                // Sisa ke Target
+                const remainingGradient = remaining > 0 
+                    ? 'linear-gradient(135deg, #fa709a, #fee140)' 
+                    : 'linear-gradient(135deg, #10b981, #059669)';
+                html += '<div class="stat-card" style="background: ' + remainingGradient + ';">';
+                html += '<div class="stat-title">' + (remaining > 0 ? 'Sisa ke Target' : 'Melebihi Target') + '</div>';
+                html += '<div class="stat-value">' + (remaining >= 0 ? '+' : '') + remaining.toFixed(1) + ' kg</div>';
+                html += '</div>';
+            }
+            
+            html += '</div>';
+            statsDiv.innerHTML = html;
+        }
+
+        // Update Dashboard
+        function updateDashboard() {
+            const today = new Date().toDateString();
+            const foods = userData.foods[today] || [];
+            const totalCal = foods.reduce((sum, f) => sum + f.calories, 0);
+            const totalPro = foods.reduce((sum, f) => sum + f.protein, 0);
+            const calTarget = userData.calculations ? userData.calculations.calorieTarget : 2700;
+            const proTarget = userData.calculations ? userData.calculations.proteinTarget : 110;
+            const lastWeight = userData.weights.length > 0 ? userData.weights[userData.weights.length - 1].weight : '-';
+
+            document.getElementById('dashCalories').textContent = totalCal;
+            document.getElementById('dashTarget').textContent = calTarget;
+            document.getElementById('dashProtein').textContent = totalPro.toFixed(0) + 'g';
+            document.getElementById('dashWeight').textContent = lastWeight !== '-' ? lastWeight.toFixed(1) + ' kg' : '-';
+
+            const caloriePercent = calTarget > 0 ? (totalCal / calTarget) * 100 : 0;
+            const proteinPercent = proTarget > 0 ? (totalPro / proTarget) * 100 : 0;
+            
+            document.getElementById('dashCaloriePercent').textContent = Math.round(caloriePercent) + '%';
+            document.getElementById('dashProteinPercent').textContent = Math.round(proteinPercent) + '%';
+            document.getElementById('dashCalorieBar').style.width = Math.min(caloriePercent, 100) + '%';
+            document.getElementById('dashProteinBar').style.width = Math.min(proteinPercent, 100) + '%';
+
+            const deficit = totalCal - calTarget;
+            const statusEl = document.getElementById('dashStatus');
+            
+            if (foods.length === 0 && userData.weights.length === 0) {
+                statusEl.className = 'alert alert-info';
+                statusEl.innerHTML = '<i class="fas fa-info-circle"></i><span>Mulai track makanan dan berat badan Anda untuk melihat progress!</span>';
+            } else if (deficit > 100) {
+                statusEl.className = 'alert alert-success';
+                statusEl.innerHTML = '<i class="fas fa-check-circle"></i><span><strong>Bagus!</strong> Anda sudah melebihi target kalori hari ini (+ ' + deficit + ' kkal).</span>';
+            } else if (deficit < -100) {
+                statusEl.className = 'alert alert-warning';
+                statusEl.innerHTML = '<i class="fas fa-exclamation-triangle"></i><span><strong>Perhatian!</strong> Anda masih kurang ' + Math.abs(deficit) + ' kkal lagi untuk mencapai target.</span>';
+            } else {
+                statusEl.className = 'alert alert-success';
+                statusEl.innerHTML = '<i class="fas fa-check-circle"></i><span><strong>Perfect!</strong> Kalori Anda sesuai dengan target hari ini.</span>';
+            }
+            
+            updateWeeklyChart();
+        }
+
+        // Update Weekly Chart
+        function updateWeeklyChart() {
+            const ctx = document.getElementById('weeklyChart');
+            if (!ctx) return;
+            
+            const last7Days = [];
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                last7Days.push(d.toDateString());
+            }
+            
+            const labels = last7Days.map(d => {
+                return new Date(d).toLocaleDateString('id-ID', { weekday: 'short' });
+            });
+            
+            const calories = last7Days.map(d => {
+                const foods = userData.foods[d] || [];
+                return foods.reduce((sum, f) => sum + f.calories, 0);
+            });
+
+            if (window.weeklyChartInstance) {
+                window.weeklyChartInstance.destroy();
+            }
+
+            window.weeklyChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Kalori',
+                        data: calories,
+                        backgroundColor: 'rgba(99, 102, 241, 0.6)',
+                        borderColor: '#6366f1',
+                        borderWidth: 2,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true,
+                            grid: { color: 'rgba(0,0,0,0.05)' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Show Notification
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.style.borderLeft = '4px solid ' + (type === 'success' ? '#10b981' : '#f59e0b');
+            notification.innerHTML = '<i class="fas fa-' + (type === 'success' ? 'check-circle' : 'exclamation-circle') + '" style="color: ' + (type === 'success' ? '#10b981' : '#f59e0b') + '; font-size: 1.3rem;"></i>' +
+                '<span>' + message + '</span>';
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(function() {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateX(400px)';
+                setTimeout(function() {
+                    notification.remove();
+                }, 300);
+            }, 3000);
+        }
+
+        // Initialize app when page loads
+        window.addEventListener('load', function() {
+            loadData();
+        });
+    </script>
+</body>
+</html>
+
